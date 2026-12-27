@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>Коза-Кликер: Путь Какашки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @keyframes cloudDrift {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(22px); }
+        }
+        .cloud-slow { animation: cloudDrift 11s ease-in-out infinite; }
+        .cloud-fast { animation: cloudDrift 8s ease-in-out infinite reverse; }
+        @keyframes spinSun {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sun-rays {
+            transform-origin: 500px 62px;
+            animation: spinSun 26s linear infinite;
+        }
+        @keyframes goatBounce {
+            0% { transform: translate(0, 0) scale(1, 1); }
+            28% { transform: translate(0, -18px) scale(1.08, 0.90); }
+            55% { transform: translate(0, -4px) scale(0.95, 1.07); }
+            100% { transform: translate(0, 0) scale(1, 1); }
+        }
+        .animate-goat-bounce {
+            transform-origin: 295px 270px;
+            animation: goatBounce 0.28s cubic-bezier(0.28, 0.84, 0.42, 1);
+        }
+        @keyframes tailWag {
+            0% { transform: rotate(0deg); }
+            35% { transform: rotate(-42deg); }
+            70% { transform: rotate(-18deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .animate-tail-wag {
+            transform-origin: 230px 206px;
+            animation: tailWag 0.28s ease-out;
+        }
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+            25% { transform: translate(-50%, -26px) scale(1.15); opacity: 1; }
+            100% { transform: translate(-50%, -88px) scale(0.95); opacity: 0; }
+        }
+        .floating-text {
+            animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+        @keyframes goldenPulse {
+            0%, 100% { transform: scale(1) rotate(-6deg); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9)); }
+            50% { transform: scale(1.15) rotate(6deg); filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)); }
+        }
+        .golden-poop-btn { animation: goldenPulse 0.8s ease-in-out infinite; }
+        .shop-scroll::-webkit-scrollbar { width: 8px; }
+        .shop-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+        .shop-scroll::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 9999px; }
+        .shop-scroll::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-200 via-emerald-50 to-amber-100 min-h-screen flex flex-col items-center p-2 sm:p-4 text-slate-800">
+
+    <div class="w-full max-w-6xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white overflow-hidden flex flex-col">
+
+        <!-- ВЕРХНЯЯ ШАПКА -->
+        <header class="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <span class="text-3xl sm:text-4xl drop-shadow">🐐👑</span>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-black tracking-wide leading-tight drop-shadow-sm">
+                        Коза-Кликер: Путь Какашки
+                    </h1>
+                    <p id="rankTitle" class="text-xs sm:text-sm font-extrabold text-amber-50">
+                        Титул: Гороховая дебютантка
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="openMinigamesBtn" type="button"
+                    class="px-3 h-10 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-2 border-white/60 text-xs sm:text-sm font-black transition active:scale-95 cursor-pointer shadow">
+                    🎮 Миниигры
+                </button>
+                <button id="openTitlesBtn" type="button"
+                    class="px-3 h-10 sm:h-11 rounded-2xl bg-purple-500 hover:bg-purple-600 border-2 border-white/60 text-xs sm:text-sm font-black transition active:scale-95 cursor-pointer shadow">
+                    👑 Титулы
+                </button>
+                <button id="soundToggle" type="button" title="Включить или выключить звук"
+                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/25 hover:bg-white/40 border-2 border-white/50 flex items-center justify-center text-xl transition active:scale-95 cursor-pointer">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button id="openResetBtn" type="button" title="Сбросить прогресс"
+                    class="px-3 h-10 sm:h-11 rounded-2xl bg-rose-500/85 hover:bg-rose-600 border-2 border-white/50 text-xs sm:text-sm font-black transition active:scale-95 cursor-pointer">
+                    Сброс
+                </button>
+            </div>
+        </header>
+
+        <!-- ОСНОВНАЯ СЕТКА -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-0 flex-1">
+
+            <!-- ЛЕВАЯ ЧАСТЬ -->
+            <section class="lg:col-span-7 flex flex-col bg-gradient-to-b from-sky-100 to-emerald-100 p-3 sm:p-4 gap-3 border-b-4 lg:border-b-0 lg:border-r-4 border-emerald-200">
+
+                <!-- Счётчики -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 border-2 border-amber-200 shadow-sm text-center">
+                        <div class="text-[11px] sm:text-xs font-extrabold text-amber-700 uppercase">Какашек</div>
+                        <div id="poopCountDisplay" class="text-xl sm:text-3xl font-black text-amber-900 truncate">0</div>
+                    </div>
+                    <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 border-2 border-emerald-200 shadow-sm text-center">
+                        <div class="text-[11px] sm:text-xs font-extrabold text-emerald-700 uppercase">За клик</div>
+                        <div id="perClickDisplay" class="text-xl sm:text-2xl font-black text-emerald-900 truncate">+1</div>
+                    </div>
+                    <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 border-2 border-sky-200 shadow-sm text-center">
+                        <div class="text-[11px] sm:text-xs font-extrabold text-sky-700 uppercase">В секунду</div>
+                        <div id="perSecDisplay" class="text-xl sm:text-2xl font-black text-sky-900 truncate">0</div>
+                    </div>
+                </div>
+
+                <!-- Табло множителей -->
+                <div id="multiplierBoard" class="bg-white/90 rounded-2xl px-3.5 py-2 border-2 border-indigo-200 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-slate-700">
+                    <span class="text-indigo-800">📊 Множители:</span>
+                    <span id="multBreakdownText">База ×1 • Таблетка +0 • Игры +0</span>
+                    <span id="multTotalBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-black">Итого: ×1</span>
+                </div>
+
+                <!-- Прогресс до следующего титула -->
+                <div class="bg-white/90 rounded-2xl px-3.5 py-2 border-2 border-amber-200 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1">
+                        <span id="rankGoalLabel">До «Дворовая хулиганка»: 0 / 60</span>
+                        <span id="totalEarnedLabel" class="text-amber-700">Всего: 0</span>
+                    </div>
+                    <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+                        <div id="rankProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- ИГРОВАЯ СЦЕНА -->
+                <div id="sceneContainer" class="relative w-full rounded-3xl overflow-hidden border-4 border-white shadow-inner bg-sky-300 aspect-[16/10] sm:aspect-[16/9]">
+                    <svg id="gameSvg" viewBox="0 0 600 360" class="w-full h-full block pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="65%" stop-color="#bae6fd"/>
+                                <stop offset="100%" stop-color="#e0f2fe"/>
+                            </linearGradient>
+                            <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#6ee7b7"/>
+                                <stop offset="100%" stop-color="#34d399"/>
+                            </linearGradient>
+                            <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#4ade80"/>
+                                <stop offset="100%" stop-color="#16a34a"/>
+                            </linearGradient>
+                            <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="55%" stop-color="#facc15"/>
+                                <stop offset="100%" stop-color="#ca8a04"/>
+                            </linearGradient>
+                            <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="rgba(0,0,0,0.24)"/>
+                                <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="600" height="360" fill="url(#skyGrad)"/>
+                        <g class="sun-rays" stroke="#fde047" stroke-width="5" stroke-linecap="round" opacity="0.85">
+                            <line x1="500" y1="12" x2="500" y2="26"/><line x1="500" y1="98" x2="500" y2="112"/>
+                            <line x1="450" y1="62" x2="464" y2="62"/><line x1="536" y1="62" x2="550" y2="62"/>
+                            <line x1="464" y1="26" x2="474" y2="36"/><line x1="526" y1="88" x2="536" y2="98"/>
+                            <line x1="536" y1="26" x2="526" y2="36"/><line x1="474" y1="88" x2="464" y2="98"/>
+                        </g>
+                        <circle cx="500" cy="62" r="30" fill="#facc15" stroke="#fef08a" stroke-width="4"/>
+                        <circle cx="490" cy="58" r="3" fill="#92400e"/><circle cx="510" cy="58" r="3" fill="#92400e"/>
+                        <path d="M 492 70 Q 500 77 508 70" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+                        <g class="cloud-slow" fill="#ffffff" opacity="0.92">
+                            <ellipse cx="110" cy="64" rx="40" ry="18"/><circle cx="88" cy="57" r="20"/><circle cx="118" cy="52" r="24"/><circle cx="142" cy="62" r="15"/>
+                        </g>
+                        <g class="cloud-fast" fill="#ffffff" opacity="0.88">
+                            <ellipse cx="340" cy="52" rx="34" ry="15"/><circle cx="322" cy="46" r="17"/><circle cx="348" cy="42" r="19"/><circle cx="368" cy="51" r="14"/>
+                        </g>
+                        <path d="M -20 250 Q 150 185 330 238 T 620 220 L 620 360 L -20 360 Z" fill="url(#hillBack)"/>
+                        <path d="M -20 270 Q 200 245 410 268 T 620 255 L 620 360 L -20 360 Z" fill="url(#hillFront)"/>
+                        <ellipse cx="295" cy="292" rx="82" ry="16" fill="url(#shadowGrad)"/>
+                        <g id="donkeyHelper" opacity="0" transform="translate(88, 198)" class="transition-opacity duration-500">
+                            <ellipse cx="48" cy="84" rx="40" ry="9" fill="url(#shadowGrad)"/>
+                            <rect x="24" y="48" width="10" height="34" rx="5" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                            <rect x="38" y="50" width="10" height="34" rx="5" fill="#475569" stroke="#334155" stroke-width="2"/>
+                            <rect x="58" y="50" width="10" height="34" rx="5" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                            <rect x="70" y="48" width="10" height="34" rx="5" fill="#475569" stroke="#334155" stroke-width="2"/>
+                            <ellipse cx="52" cy="44" rx="32" ry="22" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+                            <g transform="translate(68, 8)">
+                                <ellipse cx="6" cy="4" rx="5" ry="16" transform="rotate(-18 6 4)" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+                                <ellipse cx="18" cy="2" rx="5" ry="17" transform="rotate(10 18 2)" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+                                <ellipse cx="16" cy="22" rx="16" ry="13" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+                                <circle cx="20" cy="18" r="2.5" fill="#0f172a"/>
+                            </g>
+                        </g>
+                        <g id="poopLayer"></g>
+                        <g id="goatGroup">
+                            <g id="goatTail">
+                                <path d="M 230 206 Q 204 190 212 178 Q 226 188 234 202 Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="3" stroke-linejoin="round"/>
+                            </g>
+                            <rect x="244" y="236" width="18" height="48" rx="9" fill="#f5f5f4" stroke="#a8a29e" stroke-width="3"/>
+                            <rect x="266" y="240" width="18" height="48" rx="9" fill="#ffffff" stroke="#a8a29e" stroke-width="3"/>
+                            <rect x="308" y="238" width="18" height="48" rx="9" fill="#f5f5f4" stroke="#a8a29e" stroke-width="3"/>
+                            <rect x="330" y="236" width="18" height="48" rx="9" fill="#ffffff" stroke="#a8a29e" stroke-width="3"/>
+                            <ellipse cx="295" cy="212" rx="66" ry="45" fill="#fffbeb" stroke="#d6d3d1" stroke-width="3.5"/>
+                            <path d="M 326 196 L 348 148 L 378 158 L 352 216 Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="3"/>
+                            <g transform="translate(332, 114)">
+                                <path d="M 18 16 Q 10 -4 0 4" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                                <path d="M 32 14 Q 28 -8 18 -2" fill="none" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>
+                                <g transform="translate(10, -28) rotate(-8)">
+                                    <path d="M 4 30 L 0 6 L 14 18 L 24 0 L 34 18 L 48 6 L 44 30 Z" fill="url(#crownGrad)" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <circle cx="24" cy="21" r="4" fill="#ef4444"/>
+                                </g>
+                                <path d="M 18 20 C 42 8, 72 22, 78 42 C 82 54, 72 64, 56 64 L 22 56 C 6 52, 4 30, 18 20 Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="3.5"/>
+                                <g id="goatEyeOpen"><circle cx="40" cy="34" r="6" fill="#1c1917"/><circle cx="42" cy="32" r="2.2" fill="#fff"/></g>
+                                <path id="goatEyeClosed" d="M 33 35 Q 40 40 47 35" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round" opacity="0"/>
+                                <ellipse cx="70" cy="42" rx="5" ry="3.2" fill="#fb7185"/>
+                            </g>
+                        </g>
+                    </svg>
+                    <button id="goatHitboxBtn" type="button" aria-label="Кликнуть по козе" class="absolute inset-0 w-full h-full bg-transparent cursor-pointer focus:outline-none z-10"></button>
+                    <div id="floatingLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+                    <div id="goldenLayer" class="absolute inset-0 pointer-events-none z-30"></div>
+                </div>
+
+                <p class="text-center text-xs sm:text-sm font-bold text-emerald-800/80">
+                    Тыкай на козочку или жми <span class="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-emerald-900">Пробел</span>! Лови <strong>Золотую какашку</strong> для бонуса ✨
+                </p>
+            </section>
+
+            <!-- ПРАВАЯ ЧАСТЬ: МАГАЗИН -->
+            <aside class="lg:col-span-5 flex flex-col bg-white max-h-[540px] lg:max-h-[640px]">
+                <div class="grid grid-cols-3 gap-2 p-3 bg-emerald-50 border-b-2 border-emerald-100">
+                    <button id="tabClickBtn" type="button" class="py-2 rounded-2xl font-black text-xs sm:text-sm transition cursor-pointer bg-amber-400 text-amber-950 shadow">⚡ Клик</button>
+                    <button id="tabAutoBtn" type="button" class="py-2 rounded-2xl font-black text-xs sm:text-sm transition cursor-pointer bg-white text-slate-600 hover:bg-amber-100">⏱️ Авто</button>
+                    <button id="tabBonusBtn" type="button" class="py-2 rounded-2xl font-black text-xs sm:text-sm transition cursor-pointer bg-white text-slate-600 hover:bg-amber-100">🚀 Бонусы</button>
+                </div>
+                <div id="activeBoostsBar" class="hidden px-3 py-2 bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-b-2 border-amber-200 flex flex-wrap gap-2"></div>
+                <div id="shopList" class="shop-scroll p-3 sm:p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- ТОСТ -->
+    <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/90 text-white font-extrabold text-sm shadow-xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none"></div>
+
+    <!-- МОДАЛКА ТИТУЛОВ -->
+    <div id="titlesModal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden shadow-2xl border-4 border-purple-200">
+            <div class="bg-purple-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <h2 class="text-lg font-black">👑 Титулы Козландии</h2>
+                <button id="closeTitlesBtn" type="button" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/35 font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <div id="titlesList" class="shop-scroll p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА МИНИИГР -->
+    <div id="minigamesModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border-4 border-emerald-200 flex flex-col">
+            <div class="bg-emerald-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-black">🎮 Миниигры Козландии</h2>
+                    <p class="text-xs font-bold text-emerald-50">15 сек • 3 жизни • Победа = ×10 (стак до ×20 на 30 сек)</p>
+                </div>
+                <button id="closeMinigamesBtn" type="button" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/35 font-black text-sm cursor-pointer">✕</button>
+            </div>
+
+            <div id="minigameLobby" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="text-2xl mb-1">🫛 «Лови горошек»</div>
+                        <p class="text-xs font-bold text-slate-600">Забирай зелёные горошки. Пропуск горошка или клик по какашке = −1 жизнь.</p>
+                    </div>
+                    <button id="startPeaGameBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm cursor-pointer">Старт</button>
+                </div>
+                <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="text-2xl mb-1">🪲 «Охота на жучков»</div>
+                        <p class="text-xs font-bold text-slate-600">Дави жучков на траве. Если жучок добежит до края = −1 жизнь.</p>
+                    </div>
+                    <button id="startBugGameBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm cursor-pointer">Старт</button>
+                </div>
+            </div>
+
+            <div id="minigameArena" class="hidden p-4 flex-col gap-3">
+                <div class="flex items-center justify-between text-sm font-black">
+                    <span id="mgTitleLabel">Игра</span>
+                    <span id="mgLivesLabel" class="text-rose-600">❤️❤️❤️</span>
+                    <span id="mgTimerLabel" class="text-emerald-700">15.0с</span>
+                </div>
+                <canvas id="mgCanvas" width="600" height="320" class="w-full rounded-2xl border-4 border-emerald-200 bg-emerald-50 touch-none cursor-crosshair"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА СБРОСА -->
+    <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-100 text-center space-y-4">
+            <div class="text-5xl">⚠️</div>
+            <h2 class="text-xl font-black text-slate-800">Сбросить прогресс?</h2>
+            <p class="text-sm font-bold text-slate-500">Все накопленные какашки, титулы и улучшения будут удалены.</p>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button id="cancelResetBtn" type="button" class="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black cursor-pointer">Отмена</button>
+                <button id="confirmResetBtn" type="button" class="py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black cursor-pointer">Да, сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            // ===== КОНФИГ КУЛДАУНА И БУСТОВ =====
+            // Для теста: 1 * 60 * 1000. Для продакшена: 10 * 60 * 1000.
+            const MINI_GAME_COOLDOWN_MS = 1 * 60 * 1000;
+            const MINI_GAME_DURATION_SEC = 15;
+            const MINI_GAME_BOOST_DURATION_MS = 30 * 1000;
+            const MINI_GAME_BOOST_STEP = 10;
+            const MINI_GAME_BOOST_MAX = 20;
+
+            const SAVE_KEY = 'goat_clicker_save_v1';
+
+            // ===== 16 УЛУЧШЕНИЙ КЛИКА (10 старых + 6 новых) =====
+            const CLICK_UPGRADES = [
+                { id: 'clover', name: 'Свежий клевер', icon: '🍀', baseCost: 15, bonus: 1, desc: '+1 за клик' },
+                { id: 'hay', name: 'Ароматное сено', icon: '🌾', baseCost: 80, bonus: 3, desc: '+3 за клик' },
+                { id: 'apple', name: 'Сочное яблочко', icon: '🍎', baseCost: 360, bonus: 10, desc: '+10 за клик' },
+                { id: 'cabbage', name: 'Хрустящая капуста', icon: '🥬', baseCost: 1400, bonus: 30, desc: '+30 за клик' },
+                { id: 'carrot', name: 'Королевская морковь', icon: '🥕', baseCost: 5800, bonus: 100, desc: '+100 за клик' },
+                { id: 'goldenOats', name: 'Золотой овёс', icon: '✨', baseCost: 26000, bonus: 350, desc: '+350 за клик' },
+                { id: 'emeraldGrass', name: 'Изумрудная трава', icon: '💎', baseCost: 115000, bonus: 1200, desc: '+1 200 за клик' },
+                { id: 'starHay', name: 'Звёздный сноп', icon: '🌟', baseCost: 520000, bonus: 4500, desc: '+4 500 за клик' },
+                { id: 'cosmicSalad', name: 'Космический салат', icon: '🥗', baseCost: 2300000, bonus: 18000, desc: '+18 000 за клик' },
+                { id: 'infiniteHay', name: 'Бесконечное сено', icon: '♾️', baseCost: 11000000, bonus: 75000, desc: '+75 000 за клик' },
+                { id: 'kozlandDew', name: 'Роса Козландии', icon: '💧', baseCost: 55000000, bonus: 260000, desc: '+260 000 за клик' },
+                { id: 'royalMint', name: 'Королевская мята', icon: '🌿', baseCost: 260000000, bonus: 950000, desc: '+950 000 за клик' },
+                { id: 'sunPellets', name: 'Солнечные гранулы', icon: '☀️', baseCost: 1200000000, bonus: 3500000, desc: '+3,5 млн за клик' },
+                { id: 'nebulaClover', name: 'Клевер туманности', icon: '🌌', baseCost: 5800000000, bonus: 13000000, desc: '+13 млн за клик' },
+                { id: 'crownAcorn', name: 'Жёлудь в короне', icon: '👑', baseCost: 28000000000, bonus: 48000000, desc: '+48 млн за клик' },
+                { id: 'etherealPea', name: 'Эфирный горошек', icon: '🫛', baseCost: 140000000000, bonus: 180000000, desc: '+180 млн за клик' }
+            ];
+
+            // ===== 16 АВТО-ИСТОЧНИКОВ (11 старых + 5 новых) =====
+            const AUTO_UPGRADES = [
+                { id: 'duck', name: 'Утка-помощница', icon: '🦆', baseCost: 45, bonus: 1, desc: '+1/сек' },
+                { id: 'donkey', name: 'Ослик-помощник', icon: '🫏', baseCost: 130, bonus: 3, desc: '+3/сек (на полянке)' },
+                { id: 'bunny', name: 'Шустрый кролик', icon: '🐇', baseCost: 260, bonus: 5, desc: '+5/сек' },
+                { id: 'tractor', name: 'Мини-трактор', icon: '🚜', baseCost: 1300, bonus: 22, desc: '+22/сек' },
+                { id: 'farm', name: 'Козья ферма', icon: '🏡', baseCost: 5600, bonus: 85, desc: '+85/сек' },
+                { id: 'factory', name: 'Фабрика удобрений', icon: '🏭', baseCost: 24000, bonus: 320, desc: '+320/сек' },
+                { id: 'meadowLab', name: 'Луг-лаборатория', icon: '🧪', baseCost: 105000, bonus: 1100, desc: '+1 100/сек' },
+                { id: 'orbitalPasture', name: 'Орбитальное пастбище', icon: '🛰️', baseCost: 470000, bonus: 4200, desc: '+4 200/сек' },
+                { id: 'quantumBarn', name: 'Квантовый сарай', icon: '⚛️', baseCost: 2100000, bonus: 16000, desc: '+16 000/сек' },
+                { id: 'portal', name: 'Портал в Козландию', icon: '🌀', baseCost: 9500000, bonus: 65000, desc: '+65 000/сек' },
+                { id: 'timeMachine', name: 'Машина времени', icon: '⏳', baseCost: 45000000, bonus: 280000, desc: '+280 000/сек' },
+                { id: 'goatMonastery', name: 'Монастырь Козландии', icon: '🏯', baseCost: 210000000, bonus: 1050000, desc: '+1,05 млн/сек' },
+                { id: 'peaMill', name: 'Гороховая мельница', icon: '⚙️', baseCost: 980000000, bonus: 3900000, desc: '+3,9 млн/сек' },
+                { id: 'stratosphereHerd', name: 'Стадо стратосферы', icon: '☁️', baseCost: 4600000000, bonus: 14500000, desc: '+14,5 млн/сек' },
+                { id: 'dysonHay', name: 'Сфера Дайсона из сена', icon: '🔆', baseCost: 22000000000, bonus: 55000000, desc: '+55 млн/сек' },
+                { id: 'kozlandCore', name: 'Ядро Козландии', icon: '💠', baseCost: 110000000000, bonus: 210000000, desc: '+210 млн/сек' }
+            ];
+
+            const ACTIVE_BONUSES = [
+                { id: 'megaPill', name: 'Таблетка +6 (1,5 мин)', icon: '💊', duration: 90, baseCost: 600, addMult: 6, desc: 'Добавляет +6 к множителю (блокируется бустом игр)' },
+                { id: 'timeWarp', name: 'Ускорение авто ×2,5', icon: '⏩', duration: 30, baseCost: 160, desc: '×2,5 к пассивному доходу на 30 сек' },
+                { id: 'turboBelly', name: 'Турбо-животик ×3', icon: '🔥', duration: 30, baseCost: 200, desc: '×3 к клику на 30 сек' },
+                { id: 'goldenRain', name: 'Золотой дождь', icon: '🌧️', duration: 20, baseCost: 340, desc: 'Золотые какашки сыплются 20 сек' },
+                { id: 'goatFrenzy', name: 'Безумие Козландии', icon: '⚡', duration: 20, baseCost: 480, desc: 'Автоклик 5 раз/сек на 20 сек' }
+            ];
+
+            // ===== 36 ТИТУЛОВ (16 базовых + 20 Козландии) =====
+            const RANKS = [
+                { threshold: 0, title: 'Гороховая дебютантка' },
+                { threshold: 60, title: 'Дворовая хулиганка' },
+                { threshold: 300, title: 'Полевая труженица' },
+                { threshold: 1200, title: 'Знаток клевера' },
+                { threshold: 4800, title: 'Мастер удобрений' },
+                { threshold: 18000, title: 'Баронесса навоза' },
+                { threshold: 60000, title: 'Графиня Козландии' },
+                { threshold: 200000, title: 'Принцесса какашек' },
+                { threshold: 650000, title: 'Королева пастбища' },
+                { threshold: 2200000, title: 'Императрица кучек' },
+                { threshold: 8000000, title: 'Архимаг компоста' },
+                { threshold: 28000000, title: 'Галактическая коза' },
+                { threshold: 110000000, title: 'Повелительница материи' },
+                { threshold: 520000000, title: 'Космический реактор' },
+                { threshold: 2500000000, title: 'Богиня Вечной Какашки' },
+                { threshold: 10000000000, title: 'Создательница Вселенной из Сена' },
+                // 20 новых титулов Козландии
+                { threshold: 25000000000, title: 'Стражница Ворот Козландии' },
+                { threshold: 60000000000, title: 'Хранительница Зелёного Гороха' },
+                { threshold: 150000000000, title: 'Командирша Ослиной Гвардии' },
+                { threshold: 380000000000, title: 'Магистр Гороховой Алхимии' },
+                { threshold: 950000000000, title: 'Герцогиня Тёплого Сена' },
+                { threshold: 2400000000000, title: 'Верховная Доярка Облаков' },
+                { threshold: 6000000000000, title: 'Посол Весёлого Пастбища' },
+                { threshold: 15000000000000, title: 'Канцлер Козландского Сената' },
+                { threshold: 38000000000000, title: 'Гроза Бегущих Жучков' },
+                { threshold: 95000000000000, title: 'Владычица Золотого Горошка' },
+                { threshold: 240000000000000, title: 'Архонт Клеверных Долин' },
+                { threshold: 600000000000000, title: 'Светоч Козландской Мысли' },
+                { threshold: 1500000000000000, title: 'Хронокоза Эпохи Таблеток' },
+                { threshold: 3800000000000000, title: 'Абсолют Компостного Дао' },
+                { threshold: 9500000000000000, title: 'Султанша Бесконечного Луга' },
+                { threshold: 24000000000000000, title: 'Легенда Холмов Козландии' },
+                { threshold: 60000000000000000, title: 'Королева Сверхновой Кучки' },
+                { threshold: 150000000000000000, title: 'Творец Козландского Неба' },
+                { threshold: 380000000000000000, title: 'Непостижимая Коза-Омега' },
+                { threshold: 1000000000000000000, title: 'Вечный Император Козландии' }
+            ];
+
+            let state = {
+                poops: 0,
+                totalEarned: 0,
+                owned: {},
+                bonusUses: {},
+                soundEnabled: true,
+                lastRankIndex: 0,
+                selectedRankIndex: 0,
+                gameCooldowns: { pea: 0, bug: 0 }
+            };
+
+            let activeBoosts = {
+                megaPill: 0,
+                timeWarp: 0,
+                turboBelly: 0,
+                goldenRain: 0,
+                goatFrenzy: 0
+            };
+
+            let miniGameBoost = { value: 0, expiresAt: 0 };
+            let activeTab = 'click';
+            let audioCtx = null;
+            let lastTickTime = Date.now();
+            let frenzyInterval = null;
+            let goldenRainInterval = null;
+            let toastTimer = null;
+            let pileCount = 0;
+
+            // DOM
+            const poopCountDisplay = document.getElementById('poopCountDisplay');
+            const perClickDisplay = document.getElementById('perClickDisplay');
+            const perSecDisplay = document.getElementById('perSecDisplay');
+            const rankTitle = document.getElementById('rankTitle');
+            const rankGoalLabel = document.getElementById('rankGoalLabel');
+            const totalEarnedLabel = document.getElementById('totalEarnedLabel');
+            const rankProgressBar = document.getElementById('rankProgressBar');
+            const multBreakdownText = document.getElementById('multBreakdownText');
+            const multTotalBadge = document.getElementById('multTotalBadge');
+            const activeBoostsBar = document.getElementById('activeBoostsBar');
+            const shopList = document.getElementById('shopList');
+            const tabClickBtn = document.getElementById('tabClickBtn');
+            const tabAutoBtn = document.getElementById('tabAutoBtn');
+            const tabBonusBtn = document.getElementById('tabBonusBtn');
+            const goatHitboxBtn = document.getElementById('goatHitboxBtn');
+            const goatGroup = document.getElementById('goatGroup');
+            const goatTail = document.getElementById('goatTail');
+            const goatEyeOpen = document.getElementById('goatEyeOpen');
+            const goatEyeClosed = document.getElementById('goatEyeClosed');
+            const donkeyHelper = document.getElementById('donkeyHelper');
+            const poopLayer = document.getElementById('poopLayer');
+            const floatingLayer = document.getElementById('floatingLayer');
+            const goldenLayer = document.getElementById('goldenLayer');
+            const soundToggle = document.getElementById('soundToggle');
+            const soundIcon = document.getElementById('soundIcon');
+            const toastBox = document.getElementById('toastBox');
+
+            const titlesModal = document.getElementById('titlesModal');
+            const titlesList = document.getElementById('titlesList');
+            const openTitlesBtn = document.getElementById('openTitlesBtn');
+            const closeTitlesBtn = document.getElementById('closeTitlesBtn');
+
+            const minigamesModal = document.getElementById('minigamesModal');
+            const minigameLobby = document.getElementById('minigameLobby');
+            const minigameArena = document.getElementById('minigameArena');
+            const openMinigamesBtn = document.getElementById('openMinigamesBtn');
+            const closeMinigamesBtn = document.getElementById('closeMinigamesBtn');
+            const startPeaGameBtn = document.getElementById('startPeaGameBtn');
+            const startBugGameBtn = document.getElementById('startBugGameBtn');
+            const mgTitleLabel = document.getElementById('mgTitleLabel');
+            const mgLivesLabel = document.getElementById('mgLivesLabel');
+            const mgTimerLabel = document.getElementById('mgTimerLabel');
+            const mgCanvas = document.getElementById('mgCanvas');
+            const mgCtx = mgCanvas.getContext('2d');
+
+            const openResetBtn = document.getElementById('openResetBtn');
+            const resetModal = document.getElementById('resetModal');
+            const cancelResetBtn = document.getElementById('cancelResetBtn');
+            const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+            function formatNum(num) {
+                const n = Math.floor(Number.isFinite(num) ? num : 0);
+                if (n >= 1e18) return (n / 1e18).toFixed(2) + ' квинт';
+                if (n >= 1e15) return (n / 1e15).toFixed(2) + ' квадр';
+                if (n >= 1e12) return (n / 1e12).toFixed(2) + ' трлн';
+                if (n >= 1e9) return (n / 1e9).toFixed(2) + ' млрд';
+                if (n >= 1e6) return (n / 1e6).toFixed(2) + ' млн';
+                if (n >= 1e4) return (n / 1e3).toFixed(1) + ' тыс';
+                return n.toLocaleString('ru-RU');
+            }
+
+            function showToast(msg) {
+                toastBox.textContent = msg;
+                toastBox.classList.remove('opacity-0', 'translate-y-4');
+                toastBox.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.add('opacity-0', 'translate-y-4');
+                    toastBox.classList.remove('opacity-100', 'translate-y-0');
+                }, 2400);
+            }
+
+            function ensureAudio() {
+                if (!state.soundEnabled) return null;
+                try {
+                    if (!audioCtx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) audioCtx = new AudioCtx();
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                } catch (e) { return null; }
+                return audioCtx;
+            }
+
+            function playTone(freq, duration = 0.09, type = 'sine', vol = 0.14) {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.01);
+                } catch (e) {}
+            }
+
+            function isBoostActive(id) { return Date.now() < (activeBoosts[id] || 0); }
+            function isMiniGameBoostActive() { return Date.now() < miniGameBoost.expiresAt; }
+
+            function getAdditiveMultiplier() {
+                const now = Date.now();
+                const pillAdd = now < activeBoosts.megaPill ? 6 : 0;
+                const gameAdd = now < miniGameBoost.expiresAt ? miniGameBoost.value : 0;
+                const total = Math.max(1, 1 + pillAdd + gameAdd);
+                return { base: 1, pillAdd, gameAdd, total };
+            }
+
+            function getPerClick() {
+                let total = 1;
+                CLICK_UPGRADES.forEach((u) => { total += (state.owned[u.id] || 0) * u.bonus; });
+                if (isBoostActive('turboBelly')) total *= 3;
+                return Math.floor(total * getAdditiveMultiplier().total);
+            }
+
+            function getPerSecond() {
+                let total = 0;
+                AUTO_UPGRADES.forEach((u) => { total += (state.owned[u.id] || 0) * u.bonus; });
+                if (isBoostActive('timeWarp')) total *= 2.5;
+                return Math.floor(total * getAdditiveMultiplier().total);
+            }
+
+            function getUpgradeCost(u) {
+                const count = state.owned[u.id] || 0;
+                return Math.floor(u.baseCost * Math.pow(1.26, count));
+            }
+
+            function getBonusCost(b) {
+                const uses = state.bonusUses[b.id] || 0;
+                const dynamicBase = Math.max(b.baseCost, Math.floor(getPerClick() * 12 + getPerSecond() * 8));
+                return Math.floor(dynamicBase * Math.pow(1.32, uses));
+            }
+
+            function triggerAnim(el, cls) {
+                if (!el) return;
+                el.classList.remove(cls);
+                void el.offsetWidth;
+                el.classList.add(cls);
+            }
+
+            function spawnPoopDrop(isGolden) {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                const targetX = 165 + Math.random() * 80;
+                const targetY = 266 + Math.random() * 28;
+                const fillMain = isGolden ? '#facc15' : '#78350f';
+                g.innerHTML = `<ellipse cx="0" cy="6" rx="11" ry="6" fill="${fillMain}" stroke="#451a03" stroke-width="2"/>`;
+                poopLayer.appendChild(g);
+                pileCount++;
+                if (pileCount > 20 && poopLayer.firstChild) { poopLayer.firstChild.remove(); pileCount--; }
+                if (typeof g.animate === 'function') {
+                    g.animate([
+                        { transform: 'translate(222px, 224px) scale(0.4)', opacity: 1 },
+                        { transform: `translate(${targetX}px, ${targetY}px) scale(1)`, opacity: 1 }
+                    ], { duration: 380, fill: 'forwards' });
+                }
+            }
+
+            function spawnFloatingText(text, xPercent, yPercent, isGolden) {
+                const span = document.createElement('span');
+                span.textContent = text;
+                span.style.left = `${xPercent ?? (34 + Math.random() * 24)}%`;
+                span.style.top = `${yPercent ?? (38 + Math.random() * 14)}%`;
+                span.className = `floating-text absolute font-black drop-shadow-md ${isGolden ? 'text-yellow-300 text-2xl' : 'text-white text-xl'}`;
+                floatingLayer.appendChild(span);
+                setTimeout(() => span.remove(), 920);
+            }
+
+            function spawnGoldenPoop() {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const left = 12 + Math.random() * 72;
+                const top = 16 + Math.random() * 58;
+                btn.style.left = `${left}%`;
+                btn.style.top = `${top}%`;
+                btn.className = 'golden-poop-btn pointer-events-auto absolute w-14 h-14 rounded-full bg-yellow-300/90 border-4 border-white shadow-xl flex items-center justify-center text-3xl cursor-pointer';
+                btn.textContent = '💩';
+                const t = setTimeout(() => btn.remove(), 4800);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearTimeout(t);
+                    btn.remove();
+                    const bonus = Math.max(60, Math.floor(getPerClick() * 12 + getPerSecond() * 10));
+                    state.poops += bonus;
+                    state.totalEarned += bonus;
+                    playTone(880, 0.2, 'sine', 0.16);
+                    spawnFloatingText(`+${formatNum(bonus)} ✨`, left + 4, top, true);
+                    showToast(`✨ Золотая какашка! +${formatNum(bonus)}`);
+                    updateUI();
+                    saveGame();
+                });
+                goldenLayer.appendChild(btn);
+            }
+
+            function handleGoatClick() {
+                const amount = getPerClick();
+                state.poops += amount;
+                state.totalEarned += amount;
+                playTone(220 + Math.random() * 70, 0.08, 'sine', 0.14);
+                triggerAnim(goatGroup, 'animate-goat-bounce');
+                triggerAnim(goatTail, 'animate-tail-wag');
+                spawnPoopDrop(isBoostActive('turboBelly') || isMiniGameBoostActive());
+                spawnFloatingText(`+${formatNum(amount)}`, null, null, isMiniGameBoostActive());
+                updateUI();
+            }
+
+            function getUnlockedRankIndex() {
+                let idx = 0;
+                for (let i = RANKS.length - 1; i >= 0; i--) {
+                    if (state.totalEarned >= RANKS[i].threshold) { idx = i; break; }
+                }
+                return idx;
+            }
+
+            function updateUI() {
+                poopCountDisplay.textContent = formatNum(state.poops);
+                perClickDisplay.textContent = '+' + formatNum(getPerClick());
+                perSecDisplay.textContent = formatNum(getPerSecond());
+                totalEarnedLabel.textContent = 'Всего: ' + formatNum(state.totalEarned);
+                donkeyHelper.setAttribute('opacity', (state.owned.donkey || 0) > 0 ? '1' : '0');
+
+                const mult = getAdditiveMultiplier();
+                multBreakdownText.textContent = `База ×${mult.base} • Таблетка +${mult.pillAdd} • Игры +${mult.gameAdd}`;
+                multTotalBadge.textContent = `Итого: ×${mult.total}`;
+
+                const unlockedIdx = getUnlockedRankIndex();
+                if (unlockedIdx > state.lastRankIndex) {
+                    state.lastRankIndex = unlockedIdx;
+                    state.selectedRankIndex = unlockedIdx;
+                    showToast(`👑 Новый титул: ${RANKS[unlockedIdx].title}!`);
+                }
+                const displayIdx = Math.min(state.selectedRankIndex, unlockedIdx);
+                rankTitle.textContent = `Титул: ${RANKS[displayIdx].title}`;
+
+                if (unlockedIdx < RANKS.length - 1) {
+                    const curTh = RANKS[unlockedIdx].threshold;
+                    const nextTh = RANKS[unlockedIdx + 1].threshold;
+                    const pct = Math.min(100, Math.max(0, ((state.totalEarned - curTh) / (nextTh - curTh)) * 100));
+                    rankProgressBar.style.width = `${pct.toFixed(1)}%`;
+                    rankGoalLabel.textContent = `До «${RANKS[unlockedIdx + 1].title}»: ${formatNum(state.totalEarned)} / ${formatNum(nextTh)}`;
+                } else {
+                    rankProgressBar.style.width = '100%';
+                    rankGoalLabel.textContent = '👑 Все титулы Козландии открыты!';
+                }
+
+                updateShopButtonsState();
+            }
+
+            function updateActiveBoostsBar() {
+                const now = Date.now();
+                if (now >= miniGameBoost.expiresAt) miniGameBoost.value = 0;
+
+                const badges = [];
+                if (miniGameBoost.value > 0 && now < miniGameBoost.expiresAt) {
+                    const left = Math.ceil((miniGameBoost.expiresAt - now) / 1000);
+                    badges.push(`🎮 Буст игр +${miniGameBoost.value}: <b>${left}с</b>`);
+                }
+                if (activeBoosts.megaPill > now) {
+                    const left = Math.ceil((activeBoosts.megaPill - now) / 1000);
+                    badges.push(`💊 Таблетка +6: <b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>`);
+                }
+                if (activeBoosts.timeWarp > now) badges.push(`⏩ Авто ×2,5: <b>${Math.ceil((activeBoosts.timeWarp - now) / 1000)}с</b>`);
+                if (activeBoosts.turboBelly > now) badges.push(`🔥 Клик ×3: <b>${Math.ceil((activeBoosts.turboBelly - now) / 1000)}с</b>`);
+                if (activeBoosts.goldenRain > now) badges.push(`🌧️ Дождь: <b>${Math.ceil((activeBoosts.goldenRain - now) / 1000)}с</b>`);
+                if (activeBoosts.goatFrenzy > now) badges.push(`⚡ Автоклик: <b>${Math.ceil((activeBoosts.goatFrenzy - now) / 1000)}с</b>`);
+
+                if (badges.length > 0) {
+                    activeBoostsBar.classList.remove('hidden');
+                    activeBoostsBar.innerHTML = badges.map((b) => `<span class="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-extrabold">${b}</span>`).join('');
+                } else {
+                    activeBoostsBar.classList.add('hidden');
+                    activeBoostsBar.innerHTML = '';
+                }
+            }
+
+            function renderShop() {
+                shopList.innerHTML = '';
+                if (activeTab === 'bonus') {
+                    const blockedByMiniGame = isMiniGameBoostActive();
+                    ACTIVE_BONUSES.forEach((bonus) => {
+                        const cost = getBonusCost(bonus);
+                        const active = isBoostActive(bonus.id);
+                        const locked = blockedByMiniGame || active;
+                        const canBuy = state.poops >= cost && !locked;
+
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.dataset.bonusId = bonus.id;
+                        btn.className = `w-full text-left p-3 rounded-2xl border-2 transition flex items-center gap-3 ${
+                            locked ? 'bg-slate-100 border-slate-300 opacity-65 cursor-not-allowed'
+                                : canBuy ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 cursor-pointer'
+                                : 'bg-slate-50 border-slate-200 opacity-70 cursor-not-allowed'
+                        }`;
+                        btn.innerHTML = `
+                            <div class="w-12 h-12 rounded-2xl bg-white border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">${bonus.icon}</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-black text-slate-800 truncate">${bonus.name}</span>
+                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${blockedByMiniGame ? 'Блок (игры)' : active ? 'Активно' : bonus.duration + 'с'}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-500">${bonus.desc}</div>
+                                <div class="text-sm font-black mt-0.5 text-amber-700">💩 ${formatNum(cost)}</div>
+                            </div>`;
+                        btn.addEventListener('click', () => activateBonus(bonus));
+                        shopList.appendChild(btn);
+                    });
+                    return;
+                }
+
+                const items = activeTab === 'click' ? CLICK_UPGRADES : AUTO_UPGRADES;
+                items.forEach((item) => {
+                    const count = state.owned[item.id] || 0;
+                    const cost = getUpgradeCost(item);
+                    const canBuy = state.poops >= cost;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.upgradeId = item.id;
+                    btn.className = `w-full text-left p-3 rounded-2xl border-2 transition flex items-center gap-3 ${
+                        canBuy ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 cursor-pointer' : 'bg-slate-50 border-slate-200 opacity-70 cursor-not-allowed'
+                    }`;
+                    btn.innerHTML = `
+                        <div class="w-12 h-12 rounded-2xl bg-white border-2 border-emerald-200 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-slate-800 truncate">${item.name}</span>
+                                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white border border-slate-200">x${count}</span>
+                            </div>
+                            <div class="text-xs font-bold text-slate-500">${item.desc}</div>
+                            <div class="text-sm font-black mt-0.5 text-emerald-700">💩 ${formatNum(cost)}</div>
+                        </div>`;
+                    btn.addEventListener('click', () => buyUpgrade(item));
+                    shopList.appendChild(btn);
+                });
+            }
+
+            function updateShopButtonsState() {
+                if (activeTab === 'bonus') {
+                    renderShop();
+                    return;
+                }
+                const items = activeTab === 'click' ? CLICK_UPGRADES : AUTO_UPGRADES;
+                shopList.querySelectorAll('button[data-upgrade-id]').forEach((btn) => {
+                    const item = items.find((u) => u.id === btn.dataset.upgradeId);
+                    if (!item) return;
+                    const canBuy = state.poops >= getUpgradeCost(item);
+                    btn.className = `w-full text-left p-3 rounded-2xl border-2 transition flex items-center gap-3 ${
+                        canBuy ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 cursor-pointer' : 'bg-slate-50 border-slate-200 opacity-70 cursor-not-allowed'
+                    }`;
+                });
+            }
+
+            function buyUpgrade(item) {
+                const cost = getUpgradeCost(item);
+                if (state.poops < cost) return;
+                state.poops -= cost;
+                state.owned[item.id] = (state.owned[item.id] || 0) + 1;
+                playTone(659, 0.12, 'triangle', 0.14);
+                renderShop();
+                updateUI();
+                saveGame();
+            }
+
+            function activateBonus(bonus) {
+                if (isMiniGameBoostActive()) {
+                    showToast('🎮 Нельзя активировать бусты из меню во время буста миниигр!');
+                    return;
+                }
+                const cost = getBonusCost(bonus);
+                if (state.poops < cost || isBoostActive(bonus.id)) return;
+                state.poops -= cost;
+                state.bonusUses[bonus.id] = (state.bonusUses[bonus.id] || 0) + 1;
+                activeBoosts[bonus.id] = Date.now() + bonus.duration * 1000;
+                playTone(987, 0.18, 'sine', 0.16);
+                showToast(`${bonus.icon} ${bonus.name} активирован!`);
+
+                if (bonus.id === 'goatFrenzy') {
+                    clearInterval(frenzyInterval);
+                    frenzyInterval = setInterval(() => {
+                        if (isBoostActive('goatFrenzy')) handleGoatClick();
+                        else { clearInterval(frenzyInterval); frenzyInterval = null; }
+                    }, 200);
+                }
+                if (bonus.id === 'goldenRain') {
+                    clearInterval(goldenRainInterval);
+                    spawnGoldenPoop();
+                    goldenRainInterval = setInterval(() => {
+                        if (isBoostActive('goldenRain')) spawnGoldenPoop();
+                        else { clearInterval(goldenRainInterval); goldenRainInterval = null; }
+                    }, 1800);
+                }
+                updateActiveBoostsBar();
+                renderShop();
+                updateUI();
+                saveGame();
+            }
+
+            // ===== ТИТУЛЫ (МОДАЛКА) =====
+            function renderTitlesModal() {
+                const unlockedIdx = getUnlockedRankIndex();
+                titlesList.innerHTML = '';
+                RANKS.forEach((r, i) => {
+                    const unlocked = i <= unlockedIdx;
+                    const active = i === state.selectedRankIndex;
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.disabled = !unlocked;
+                    card.className = `p-3 rounded-2xl border-2 text-left transition ${
+                        active ? 'bg-purple-50 border-purple-500'
+                            : unlocked ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100 cursor-pointer'
+                            : 'bg-slate-100 border-slate-200 opacity-75 cursor-not-allowed'
+                    }`;
+                    card.innerHTML = `
+                        <div class="font-black text-sm ${unlocked ? 'text-slate-800' : 'text-slate-400'}">${unlocked ? r.title : '???'}</div>
+                        <div class="text-xs font-bold text-slate-500 mt-0.5">Порог: ${formatNum(r.threshold)} ${active ? '• Активен' : ''}</div>`;
+                    if (unlocked) {
+                        card.addEventListener('click', () => {
+                            state.selectedRankIndex = i;
+                            updateUI();
+                            renderTitlesModal();
+                            saveGame();
+                        });
+                    }
+                    titlesList.appendChild(card);
+                });
+            }
+
+            // ===== МИНИИГРЫ =====
+            let mgState = null;
+
+            function formatCooldown(ms) {
+                const left = Math.max(0, Math.ceil(ms / 1000));
+                return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+            }
+
+            function refreshMinigameLobby() {
+                const now = Date.now();
+                const peaCd = Math.max(0, (state.gameCooldowns.pea || 0) - now);
+                const bugCd = Math.max(0, (state.gameCooldowns.bug || 0) - now);
+
+                startPeaGameBtn.disabled = peaCd > 0;
+                startPeaGameBtn.textContent = peaCd > 0 ? `Кулдаун ${formatCooldown(peaCd)}` : 'Старт';
+                startPeaGameBtn.className = `w-full py-2.5 rounded-xl font-black text-sm ${peaCd > 0 ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer'}`;
+
+                startBugGameBtn.disabled = bugCd > 0;
+                startBugGameBtn.textContent = bugCd > 0 ? `Кулдаун ${formatCooldown(bugCd)}` : 'Старт';
+                startBugGameBtn.className = `w-full py-2.5 rounded-xl font-black text-sm ${bugCd > 0 ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600 text-white cursor-pointer'}`;
+            }
+
+            function stopMinigame() {
+                if (mgState && mgState.rafId) cancelAnimationFrame(mgState.rafId);
+                mgState = null;
+                minigameArena.classList.add('hidden');
+                minigameArena.classList.remove('flex');
+                minigameLobby.classList.remove('hidden');
+                refreshMinigameLobby();
+            }
+
+            function finishMinigame(won) {
+                if (!mgState) return;
+                const mode = mgState.mode;
+                const now = Date.now();
+                state.gameCooldowns[mode] = now + MINI_GAME_COOLDOWN_MS;
+                cancelAnimationFrame(mgState.rafId);
+                mgState = null;
+
+                if (won) {
+                    const currentVal = now < miniGameBoost.expiresAt ? miniGameBoost.value : 0;
+                    miniGameBoost.value = Math.min(MINI_GAME_BOOST_MAX, currentVal + MINI_GAME_BOOST_STEP);
+                    miniGameBoost.expiresAt = now + MINI_GAME_BOOST_DURATION_MS;
+                    playTone(1046, 0.25, 'triangle', 0.18);
+                    showToast(`🏆 Победа! Буст игр +${miniGameBoost.value} на 30 сек!`);
+                } else {
+                    playTone(150, 0.25, 'sawtooth', 0.12);
+                    showToast('💀 Поражение! Навешан кулдаун на игру.');
+                }
+
+                updateActiveBoostsBar();
+                renderShop();
+                updateUI();
+                saveGame();
+                stopMinigame();
+            }
+
+            function startMinigame(mode) {
+                const now = Date.now();
+                if ((state.gameCooldowns[mode] || 0) > now) return;
+
+                minigameLobby.classList.add('hidden');
+                minigameArena.classList.remove('hidden');
+                minigameArena.classList.add('flex');
+                mgTitleLabel.textContent = mode === 'pea' ? '🫛 Лови горошек' : '🪲 Охота на жучков';
+
+                mgState = {
+                    mode,
+                    lives: 3,
+                    startedAt: performance.now(),
+                    lastFrame: performance.now(),
+                    spawnTimer: 0,
+                    entities: [],
+                    rafId: 0
+                };
+
+                const loop = (nowPerf) => {
+                    if (!mgState) return;
+                    const dt = Math.min(0.05, (nowPerf - mgState.lastFrame) / 1000);
+                    mgState.lastFrame = nowPerf;
+                    const elapsed = (nowPerf - mgState.startedAt) / 1000;
+                    const left = Math.max(0, MINI_GAME_DURATION_SEC - elapsed);
+
+                    mgLivesLabel.textContent = '❤️'.repeat(Math.max(0, mgState.lives)) || '💔';
+                    mgTimerLabel.textContent = `${left.toFixed(1)}с`;
+
+                    if (mgState.lives <= 0) { finishMinigame(false); return; }
+                    if (elapsed >= MINI_GAME_DURATION_SEC) { finishMinigame(true); return; }
+
+                    mgState.spawnTimer -= dt;
+                    if (mgState.spawnTimer <= 0) {
+                        if (mgState.mode === 'pea') {
+                            mgState.spawnTimer = 0.58;
+                            mgState.entities.push({
+                                isPoop: Math.random() < 0.36,
+                                x: 40 + Math.random() * (mgCanvas.width - 80),
+                                y: -20,
+                                vy: 115 + Math.random() * 85,
+                                r: 20
+                            });
+                        } else {
+                            mgState.spawnTimer = 0.72;
+                            mgState.entities.push({
+                                x: -20,
+                                y: 40 + Math.random() * (mgCanvas.height - 80),
+                                vx: 135 + Math.random() * 95,
+                                r: 22
+                            });
+                        }
+                    }
+
+                    mgCtx.clearRect(0, 0, mgCanvas.width, mgCanvas.height);
+                    mgCtx.fillStyle = mgState.mode === 'pea' ? '#ecfdf5' : '#dcfce7';
+                    mgCtx.fillRect(0, 0, mgCanvas.width, mgCanvas.height);
+
+                    for (let i = mgState.entities.length - 1; i >= 0; i--) {
+                        const e = mgState.entities[i];
+                        if (mgState.mode === 'pea') {
+                            e.y += e.vy * dt;
+                            if (e.y > mgCanvas.height + 16) {
+                                if (!e.isPoop) mgState.lives--;
+                                mgState.entities.splice(i, 1);
+                                continue;
+                            }
+                            mgCtx.beginPath();
+                            mgCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+                            mgCtx.fillStyle = e.isPoop ? '#5c2d0c' : '#22c55e';
+                            mgCtx.fill();
+                            mgCtx.lineWidth = 3;
+                            mgCtx.strokeStyle = e.isPoop ? '#271104' : '#bbf7d0';
+                            mgCtx.stroke();
+                            if (!e.isPoop) {
+                                mgCtx.beginPath();
+                                mgCtx.arc(e.x - 6, e.y - 6, 4, 0, Math.PI * 2);
+                                mgCtx.fillStyle = '#dcfce7';
+                                mgCtx.fill();
+                            }
+                        } else {
+                            e.x += e.vx * dt;
+                            if (e.x > mgCanvas.width + 20) {
+                                mgState.lives--;
+                                mgState.entities.splice(i, 1);
+                                continue;
+                            }
+                            mgCtx.font = '32px sans-serif';
+                            mgCtx.textAlign = 'center';
+                            mgCtx.textBaseline = 'middle';
+                            mgCtx.fillText('🪲', e.x, e.y);
+                        }
+                    }
+
+                    mgState.rafId = requestAnimationFrame(loop);
+                };
+                mgState.rafId = requestAnimationFrame(loop);
+            }
+
+            mgCanvas.addEventListener('pointerdown', (ev) => {
+                if (!mgState) return;
+                const rect = mgCanvas.getBoundingClientRect();
+                const x = (ev.clientX - rect.left) * (mgCanvas.width / rect.width);
+                const y = (ev.clientY - rect.top) * (mgCanvas.height / rect.height);
+
+                for (let i = mgState.entities.length - 1; i >= 0; i--) {
+                    const e = mgState.entities[i];
+                    const dist = Math.hypot(e.x - x, e.y - y);
+                    if (dist <= e.r + 14) {
+                        if (mgState.mode === 'pea') {
+                            if (e.isPoop) { mgState.lives--; playTone(140, 0.14, 'sawtooth', 0.14); }
+                            else playTone(660, 0.08, 'sine', 0.12);
+                        } else {
+                            playTone(520, 0.08, 'triangle', 0.12);
+                        }
+                        mgState.entities.splice(i, 1);
+                        break;
+                    }
+                }
+            });
+
+            // ===== СОХРАНЕНИЯ =====
+            function saveGame() {
+                try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+
+            function loadGame() {
+                const allUpgrades = [...CLICK_UPGRADES, ...AUTO_UPGRADES];
+                const defaultOwned = {};
+                allUpgrades.forEach((u) => { defaultOwned[u.id] = 0; });
+                const defaultBonusUses = {};
+                ACTIVE_BONUSES.forEach((b) => { defaultBonusUses[b.id] = 0; });
+
+                try {
+                    const raw = localStorage.getItem(SAVE_KEY);
+                    if (!raw) {
+                        state = { poops: 0, totalEarned: 0, owned: defaultOwned, bonusUses: defaultBonusUses, soundEnabled: true, lastRankIndex: 0, selectedRankIndex: 0, gameCooldowns: { pea: 0, bug: 0 } };
+                        return;
+                    }
+                    const p = JSON.parse(raw);
+                    const owned = { ...defaultOwned };
+                    if (p.owned) allUpgrades.forEach((u) => { const v = Number(p.owned[u.id]); owned[u.id] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; });
+                    const bonusUses = { ...defaultBonusUses };
+                    if (p.bonusUses) ACTIVE_BONUSES.forEach((b) => { const v = Number(p.bonusUses[b.id]); bonusUses[b.id] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; });
+
+                    state = {
+                        poops: Number.isFinite(Number(p.poops)) ? Math.max(0, Number(p.poops)) : 0,
+                        totalEarned: Number.isFinite(Number(p.totalEarned)) ? Math.max(0, Number(p.totalEarned)) : 0,
+                        owned,
+                        bonusUses,
+                        soundEnabled: p.soundEnabled !== false,
+                        lastRankIndex: Math.max(0, Math.floor(Number(p.lastRankIndex) || 0)),
+                        selectedRankIndex: Math.max(0, Math.floor(Number(p.selectedRankIndex) || 0)),
+                        gameCooldowns: {
+                            pea: Math.max(0, Number(p.gameCooldowns?.pea) || 0),
+                            bug: Math.max(0, Number(p.gameCooldowns?.bug) || 0)
+                        }
+                    };
+                } catch (e) {
+                    state = { poops: 0, totalEarned: 0, owned: defaultOwned, bonusUses: defaultBonusUses, soundEnabled: true, lastRankIndex: 0, selectedRankIndex: 0, gameCooldowns: { pea: 0, bug: 0 } };
+                }
+                soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            }
+
+            // ===== СОБЫТИЯ =====
+            goatHitboxBtn.addEventListener('click', handleGoatClick);
+            window.addEventListener('keydown', (e) => { if (e.code === 'Space' && minigamesModal.classList.contains('hidden')) { e.preventDefault(); handleGoatClick(); } });
+
+            const setTab = (tab) => {
+                activeTab = tab;
+                const activeCls = 'py-2 rounded-2xl font-black text-xs sm:text-sm transition cursor-pointer bg-amber-400 text-amber-950 shadow';
+                const inactiveCls = 'py-2 rounded-2xl font-black text-xs sm:text-sm transition cursor-pointer bg-white text-slate-600 hover:bg-amber-100';
+                tabClickBtn.className = tab === 'click' ? activeCls : inactiveCls;
+                tabAutoBtn.className = tab === 'auto' ? activeCls : inactiveCls;
+                tabBonusBtn.className = tab === 'bonus' ? activeCls : inactiveCls;
+                renderShop();
+            };
+            tabClickBtn.addEventListener('click', () => setTab('click'));
+            tabAutoBtn.addEventListener('click', () => setTab('auto'));
+            tabBonusBtn.addEventListener('click', () => setTab('bonus'));
+
+            openTitlesBtn.addEventListener('click', () => { renderTitlesModal(); titlesModal.classList.remove('hidden'); titlesModal.classList.add('flex'); });
+            closeTitlesBtn.addEventListener('click', () => { titlesModal.classList.add('hidden'); titlesModal.classList.remove('flex'); });
+
+            openMinigamesBtn.addEventListener('click', () => { refreshMinigameLobby(); minigamesModal.classList.remove('hidden'); minigamesModal.classList.add('flex'); });
+            closeMinigamesBtn.addEventListener('click', () => { stopMinigame(); minigamesModal.classList.add('hidden'); minigamesModal.classList.remove('flex'); });
+            startPeaGameBtn.addEventListener('click', () => startMinigame('pea'));
+            startBugGameBtn.addEventListener('click', () => startMinigame('bug'));
+
+            soundToggle.addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇'; saveGame(); });
+            openResetBtn.addEventListener('click', () => { resetModal.classList.remove('hidden'); resetModal.classList.add('flex'); });
+            cancelResetBtn.addEventListener('click', () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); });
+            confirmResetBtn.addEventListener('click', () => {
+                clearInterval(frenzyInterval); clearInterval(goldenRainInterval);
+                activeBoosts = { megaPill: 0, timeWarp: 0, turboBelly: 0, goldenRain: 0, goatFrenzy: 0 };
+                miniGameBoost = { value: 0, expiresAt: 0 };
+                localStorage.removeItem(SAVE_KEY);
+                poopLayer.innerHTML = ''; pileCount = 0;
+                loadGame(); updateActiveBoostsBar(); renderShop(); updateUI();
+                resetModal.classList.add('hidden'); resetModal.classList.remove('flex');
+                showToast('Прогресс сброшен!');
+            });
+
+            // ===== ЦИКЛЫ =====
+            setInterval(() => {
+                const now = Date.now();
+                const dt = Math.min(2, (now - lastTickTime) / 1000);
+                lastTickTime = now;
+                const pps = getPerSecond();
+                if (pps > 0) { state.poops += pps * dt; state.totalEarned += pps * dt; }
+                updateActiveBoostsBar();
+                if (!minigamesModal.classList.contains('hidden') && minigameArena.classList.contains('hidden')) refreshMinigameLobby();
+                updateUI();
+            }, 250);
+
+            setInterval(saveGame, 5000);
+            setInterval(() => { if (Math.random() < 0.35 && goldenLayer.children.length < 2) spawnGoldenPoop(); }, 9000);
+
+            loadGame();
+            renderShop();
+            updateUI();
+            updateActiveBoostsBar();
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => console.log('Ошибка SW:', err));
+            });
+        }
+    </script>
+</body>
+</html>
